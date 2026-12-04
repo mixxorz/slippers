@@ -7,6 +7,7 @@ import re
 from django.template.base import (
     FILTER_ARGUMENT_SEPARATOR,
     FILTER_SEPARATOR,
+    VARIABLE_ATTRIBUTE_SEPARATOR,
     FilterExpression,
     TemplateSyntaxError,
     Variable,
@@ -45,6 +46,20 @@ filter_raw_string = r"""
 filter_re = _lazy_re_compile(filter_raw_string, re.VERBOSE)
 
 
+def _compile_variable(name):
+    try:
+        return Variable(name)
+    except TemplateSyntaxError:
+        # Django 6 rejects hyphens, but Slippers allows them in context keys.
+        lookups = tuple(name.split(VARIABLE_ATTRIBUTE_SEPARATOR))
+        if "-" not in name or any(part.startswith("_") for part in lookups):
+            raise
+        variable = Variable("placeholder")
+        variable.var = name
+        variable.lookups = lookups
+        return variable
+
+
 class SlippersFilterExpression(FilterExpression):
     def __init__(self, token, parser):
         # This method is exactly the same as the original FilterExpression.__init__ method, the only difference being
@@ -70,7 +85,7 @@ class SlippersFilterExpression(FilterExpression):
                 elif var is None:
                     raise TemplateSyntaxError("Could not find variable at start of %s." % token)
                 else:
-                    var_obj = Variable(var)
+                    var_obj = _compile_variable(var)
             else:
                 filter_name = match["filter_name"]
                 args = []
@@ -78,7 +93,7 @@ class SlippersFilterExpression(FilterExpression):
                 if constant_arg:
                     args.append((False, Variable(constant_arg).resolve({})))
                 elif var_arg:
-                    args.append((True, Variable(var_arg)))
+                    args.append((True, _compile_variable(var_arg)))
                 filter_func = parser.find_filter(filter_name)
                 self.args_check(filter_name, filter_func, args)  # type: ignore
                 filters.append((filter_func, args))

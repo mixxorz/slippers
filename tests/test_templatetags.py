@@ -513,6 +513,15 @@ class VarTagTest(TestCase):
 
         self.assertHTMLEqual(expected, Template(template).render(Context()))
 
+    def test_hyphenated_lookup_in_filter_argument(self):
+        template = "{% var value=primary|default:options.fallback-label %}{{ value }}"
+        output = Template(template).render(Context({"primary": "", "options": {"fallback-label": "Fallback"}}))
+        self.assertEqual(output, "Fallback")
+
+    def test_negative_number(self):
+        template = "{% var offset=-3 %}{{ offset }}"
+        self.assertEqual(Template(template).render(Context()), "-3")
+
     def test_special_characters(self):
         template = """
             {% var title="My title" %}
