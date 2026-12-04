@@ -34,7 +34,7 @@ What's more, we can't pass HTML down to these components with `{% include %}`.
 {% include "patterns/molecules/card/Card.html" %}
 ```
 
-We can work around this by creating custom template tags. This, however, requires the developer to know Python, and specifically, how to create [advanced custom template tags](https://docs.djangoproject.com/en/3.2/howto/custom-template-tags/#advanced-custom-template-tags). This isn't something we can always assume.
+We can work around this by creating custom template tags. This, however, requires the developer to know Python, and specifically, how to create [advanced custom template tags](https://docs.djangoproject.com/en/5.2/howto/custom-template-tags/#advanced-custom-template-tags). This isn't something we can always assume.
 
 In fact, Django's design philosophy states:
 

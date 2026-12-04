@@ -173,9 +173,7 @@ class PropsTest(TestCase):
         # Check browser errors
         browser_errors = mock_render_error_html.call_args[1]["errors"]
 
-        self.assertEqual(len(expected_errors), len(browser_errors))
-
-        for expected_error, actual_error in zip(expected_errors, browser_errors):
+        for expected_error, actual_error in zip(expected_errors, browser_errors, strict=True):
             with self.subTest(prop=expected_error[0]):
                 self.assertEqual("invalid", actual_error.error)
                 self.assertEqual(expected_error[0], actual_error.name)
@@ -200,9 +198,7 @@ class PropsTest(TestCase):
         # Check browser errors
         browser_errors = mock_render_error_html.call_args[1]["errors"]
 
-        self.assertEqual(len(expected_errors), len(browser_errors))
-
-        for expected_error, actual_error in zip(expected_errors, browser_errors):
+        for expected_error, actual_error in zip(expected_errors, browser_errors, strict=True):
             with self.subTest(prop=expected_error[0]):
                 self.assertEqual("missing", actual_error.error)
                 self.assertEqual(expected_error[0], actual_error.name)
@@ -226,9 +222,7 @@ class PropsTest(TestCase):
         # Check browser errors
         browser_errors = mock_render_error_html.call_args[1]["errors"]
 
-        self.assertEqual(len(expected_errors), len(browser_errors))
-
-        for expected_error, actual_error in zip(expected_errors, browser_errors):
+        for expected_error, actual_error in zip(expected_errors, browser_errors, strict=True):
             with self.subTest(prop=expected_error[0]):
                 self.assertEqual("extra", actual_error.error)
                 self.assertEqual(expected_error[0], actual_error.name)

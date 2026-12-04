@@ -42,6 +42,9 @@ It includes additional template tags and filters, but its headline feature is **
 
 ## Installation
 
+Slippers requires Python 3.11 or later and Django 5.2 or later. Use a pairing supported by
+[Django](https://docs.djangoproject.com/en/stable/faq/install/#what-python-version-can-i-use-with-django).
+
 ```
 pip install slippers
 ```
