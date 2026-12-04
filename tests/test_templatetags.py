@@ -173,9 +173,7 @@ class PropsTest(TestCase):
         # Check browser errors
         browser_errors = mock_render_error_html.call_args[1]["errors"]
 
-        self.assertEqual(len(expected_errors), len(browser_errors))
-
-        for expected_error, actual_error in zip(expected_errors, browser_errors):
+        for expected_error, actual_error in zip(expected_errors, browser_errors, strict=True):
             with self.subTest(prop=expected_error[0]):
                 self.assertEqual("invalid", actual_error.error)
                 self.assertEqual(expected_error[0], actual_error.name)
@@ -200,9 +198,7 @@ class PropsTest(TestCase):
         # Check browser errors
         browser_errors = mock_render_error_html.call_args[1]["errors"]
 
-        self.assertEqual(len(expected_errors), len(browser_errors))
-
-        for expected_error, actual_error in zip(expected_errors, browser_errors):
+        for expected_error, actual_error in zip(expected_errors, browser_errors, strict=True):
             with self.subTest(prop=expected_error[0]):
                 self.assertEqual("missing", actual_error.error)
                 self.assertEqual(expected_error[0], actual_error.name)
@@ -226,9 +222,7 @@ class PropsTest(TestCase):
         # Check browser errors
         browser_errors = mock_render_error_html.call_args[1]["errors"]
 
-        self.assertEqual(len(expected_errors), len(browser_errors))
-
-        for expected_error, actual_error in zip(expected_errors, browser_errors):
+        for expected_error, actual_error in zip(expected_errors, browser_errors, strict=True):
             with self.subTest(prop=expected_error[0]):
                 self.assertEqual("extra", actual_error.error)
                 self.assertEqual(expected_error[0], actual_error.name)
@@ -512,6 +506,15 @@ class VarTagTest(TestCase):
         """
 
         self.assertHTMLEqual(expected, Template(template).render(Context()))
+
+    def test_hyphenated_lookup_in_filter_argument(self):
+        template = "{% var value=primary|default:options.fallback-label %}{{ value }}"
+        output = Template(template).render(Context({"primary": "", "options": {"fallback-label": "Fallback"}}))
+        self.assertEqual(output, "Fallback")
+
+    def test_negative_number(self):
+        template = "{% var offset=-3 %}{{ offset }}"
+        self.assertEqual(Template(template).render(Context()), "-3")
 
     def test_special_characters(self):
         template = """
