@@ -182,11 +182,17 @@ def attr_string(key: str, value: Any):
 
 
 class AttrsNode(template.Node):
-    def __init__(self, attr_map: Dict):
+    def __init__(self, attr_map: Dict, dotted_attrs):
         self.attr_map = attr_map
+        self.dotted_attrs = dotted_attrs
 
     def render(self, context):
-        values = {key: value.resolve(context) for key, value in self.attr_map.items()}
+        # A shorthand attribute like @click.outside can be a literal component
+        # key. Explicit values such as @click.outside=actions.hide still use Django lookups.
+        values = {
+            key: context[key] if key in self.dotted_attrs and key in context else value.resolve(context)
+            for key, value in self.attr_map.items()
+        }
         attr_strings = [attr_string(key, value) for key, value in values.items() if value]
         return " ".join(attr_strings)
 
@@ -198,7 +204,15 @@ def do_attrs(parser, token):
     # Format all tokens to be attr=attr so we can use token_kwargs() on it
     all_attrs = [attr if "=" in attr else f"{attr}={attr}" for attr in attrs]
     attr_map = slippers_token_kwargs(all_attrs, parser)
-    return AttrsNode(attr_map)
+    # Each parsed occurrence replaces the previous one, including its lookup mode.
+    dotted_attrs = set()
+    for attr in attrs[: len(attrs) - len(all_attrs)]:
+        key, equals, _ = attr.partition("=")
+        if equals:
+            dotted_attrs.discard(key)
+        elif "." in key:
+            dotted_attrs.add(key)
+    return AttrsNode(attr_map, dotted_attrs)
 
 
 ##

@@ -121,6 +121,16 @@ class ComponentTest(TestCase):
 
         self.assertHTMLEqual(expected, Template(template).render(Context()))
 
+    def test_dotted_component_attributes(self):
+        template = Template(
+            '{% special_attributes @click.outside="close()" x-on:click.outside=actions.hide x-data="menu" %}'
+        )
+        output = template.render(Context({"actions": {"hide": "open=false"}}))
+        self.assertHTMLEqual(
+            output,
+            '<div @click.outside="close()" x-on:click.outside="open=false" x-data="menu"></div>',
+        )
+
     def test_pass_special_symbols(self):
         template = """
             {% special_attributes x-data="controller" x-bind:class="bind-class" @click="myHandler" %}
@@ -402,6 +412,24 @@ class AttrsTagTest(TestCase):
         """
 
         self.assertHTMLEqual(expected, Template(template).render(context))
+
+    def test_dotted_attribute_with_explicit_value(self):
+        template = Template("{% attrs @click.outside=actions.hide|upper %}")
+        self.assertEqual(template.render(Context({"actions": {"hide": "close"}})), '@click.outside="CLOSE"')
+
+    def test_last_dotted_attribute_wins(self):
+        context = Context({"@click.outside": "componentValue()"})
+        for attributes, expected in (
+            ('@click.outside @click.outside="override()"', '@click.outside="override()"'),
+            ('@click.outside="override()" @click.outside', '@click.outside="componentValue()"'),
+        ):
+            with self.subTest(attributes=attributes):
+                self.assertEqual(Template("{% attrs " + attributes + " %}").render(context), expected)
+
+    def test_explicit_dotted_lookup_with_matching_literal_key(self):
+        template = Template("{% attrs actions.hide=actions.hide %}")
+        context = Context({"actions.hide": "literal", "actions": {"hide": "nested"}})
+        self.assertEqual(template.render(context), 'actions.hide="nested"')
 
     def test_with_at_symbol(self):
         context = Context(
