@@ -204,7 +204,14 @@ def do_attrs(parser, token):
     # Format all tokens to be attr=attr so we can use token_kwargs() on it
     all_attrs = [attr if "=" in attr else f"{attr}={attr}" for attr in attrs]
     attr_map = slippers_token_kwargs(all_attrs, parser)
-    dotted_attrs = {attr for attr in attrs if "." in attr and "=" not in attr}
+    # Each parsed occurrence replaces the previous one, including its lookup mode.
+    dotted_attrs = set()
+    for attr in attrs[: len(attrs) - len(all_attrs)]:
+        key, equals, _ = attr.partition("=")
+        if equals:
+            dotted_attrs.discard(key)
+        elif "." in key:
+            dotted_attrs.add(key)
     return AttrsNode(attr_map, dotted_attrs)
 
 

@@ -417,6 +417,15 @@ class AttrsTagTest(TestCase):
         template = Template("{% attrs @click.outside=actions.hide|upper %}")
         self.assertEqual(template.render(Context({"actions": {"hide": "close"}})), '@click.outside="CLOSE"')
 
+    def test_last_dotted_attribute_wins(self):
+        context = Context({"@click.outside": "componentValue()"})
+        for attributes, expected in (
+            ('@click.outside @click.outside="override()"', '@click.outside="override()"'),
+            ('@click.outside="override()" @click.outside', '@click.outside="componentValue()"'),
+        ):
+            with self.subTest(attributes=attributes):
+                self.assertEqual(Template("{% attrs " + attributes + " %}").render(context), expected)
+
     def test_explicit_dotted_lookup_with_matching_literal_key(self):
         template = Template("{% attrs actions.hide=actions.hide %}")
         context = Context({"actions.hide": "literal", "actions": {"hide": "nested"}})
